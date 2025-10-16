@@ -1,0 +1,165 @@
+<!-- templates/teacher_dashboard.html -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Teacher Dashboard - Slot Finder</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="bg-light">
+
+  <!-- NAVBAR -->
+  <nav class="navbar navbar-dark bg-dark shadow-sm">
+    <div class="container-fluid">
+      <span class="navbar-brand d-flex align-items-center gap-2">
+        <span style="font-size:20px">👩‍🏫</span>
+        <strong>Teacher Dashboard</strong>
+      </span>
+      <div class="d-flex align-items-center">
+        <small class="text-muted me-3">Logged as: {{ current_user.name or current_user.email }}</small>
+        <a href="{{ url_for('logout') }}" class="btn btn-outline-light btn-sm">Logout</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <header class="hero-compact text-center text-white d-flex align-items-center justify-content-center">
+    <div class="container">
+      <h1 class="display-5 fw-bold">Welcome, {{ current_user.name or "Teacher" }}</h1>
+      <p class="lead mb-0">Quick tools to view your timetable, check availability and mark free slots.</p>
+    </div>
+  </header>
+
+  <main class="container my-4">
+    <div class="row g-4">
+
+      <!-- Left: Profile + Upcoming -->
+      <div class="col-lg-7">
+        <div class="card shadow-sm p-4 mb-3">
+          <div class="d-flex gap-4 align-items-center">
+            <img src="{{ url_for('static', filename='img/teacher-avatar.png') }}" alt="avatar"
+                 class="rounded-circle border avatar-lg me-3" onerror="this.style.display='none'">
+            <div>
+              <h4 class="mb-1">{{ current_user.name or current_user.email }}</h4>
+              <div class="text-muted">Department: {{ getattr(current_user,'department', 'N/A') }}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card shadow-sm p-4">
+          <h5 class="mb-3">📅 My Upcoming (Today)</h5>
+          <!-- Example list — backend should render real items -->
+          <ul class="list-group list-group-flush">
+            {% for row in upcoming or [] %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+              <div>
+                <strong>{{ row.start_time }} - {{ row.end_time }}</strong>
+                <div class="text-muted small">{{ row.classroom_code }} • {{ row.subject or '' }}</div>
+              </div>
+              <span class="badge bg-success">Today</span>
+            </li>
+            {% else %}
+            <li class="list-group-item text-muted">No classes scheduled for today.</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+
+      <!-- Right: Quick Tools -->
+      <div class="col-lg-5">
+        <div class="card shadow-sm p-4 mb-3">
+          <h5 class="mb-2">🔎 Check Availability</h5>
+          <p class="text-muted small">Quick check whether you are free in a timeslot or which room you will be in.</p>
+
+          <form id="quickSearch" class="row g-2">
+            <div class="col-6">
+              <label class="form-label small">Week day</label>
+              <select name="week_day" class="form-select">
+                <option value="0">Mon</option><option value="1">Tue</option><option value="2">Wed</option>
+                <option value="3">Thu</option><option value="4">Fri</option><option value="5">Sat</option>
+              </select>
+            </div>
+            <div class="col-6">
+              <label class="form-label small">Capacity</label>
+              <input name="capacity" class="form-control" placeholder="e.g. 30" type="number">
+            </div>
+            <div class="col-6">
+              <label class="form-label small">Start</label>
+              <input name="start_time" class="form-control" type="time" value="09:00">
+            </div>
+            <div class="col-6">
+              <label class="form-label small">End</label>
+              <input name="end_time" class="form-control" type="time" value="10:00">
+            </div>
+            <div class="col-12">
+              <button type="submit" class="btn btn-primary w-100">Open Search</button>
+            </div>
+            <div class="col-12 mt-2" id="quickResp"></div>
+          </form>
+        </div>
+
+        <div class="card shadow-sm p-4">
+          <h6 class="mb-2">📎 Quick Links</h6>
+          <div class="d-grid gap-2">
+            <a href="{{ url_for('index') }}" class="btn btn-outline-secondary">Home</a>
+            <a href="{{ url_for('teacher_dashboard') }}" class="btn btn-outline-secondary">My Timetable</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CSV / Help section -->
+    <section class="mt-4">
+      <div class="card shadow-sm p-4">
+        <h6>Tips</h6>
+        <ul>
+          <li>Use the search to quickly check teacher or room availability.</li>
+          <li>Contact admin if a timetable row is missing or incorrect.</li>
+          <li>Upload sample CSV from admin area to add demo timetable rows.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="py-3 text-center text-muted">
+    <div class="container">
+      © 2025 Slot Finder | Made with ❤️ by Priyanshu Rawat
+    </div>
+  </footer>
+
+  <script>
+    // Quick AJAX search (calls /api/search_rooms) - basic example
+    document.getElementById('quickSearch')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const form = e.target;
+      const data = {
+        week_day: form.week_day.value,
+        start_time: form.start_time.value,
+        end_time: form.end_time.value,
+        capacity: form.capacity.value,
+        room_type: 'lecture'
+      };
+      const resp = document.getElementById('quickResp');
+      resp.innerHTML = 'Searching...';
+      try {
+        const r = await fetch('/api/search_rooms', {
+          method: 'POST',
+          headers: {'Content-Type':'application/json'},
+          body: JSON.stringify(data)
+        });
+        const j = await r.json();
+        if (j.free_rooms && j.free_rooms.length) {
+          resp.innerHTML = '<div class="alert alert-success p-2">Free rooms: ' + j.free_rooms.map(x=>x.code).join(', ') + '</div>';
+        } else {
+          resp.innerHTML = '<div class="alert alert-warning p-2">No free rooms found for the selected slot.</div>';
+        }
+      } catch (err) {
+        resp.innerHTML = '<div class="alert alert-danger p-2">Error: '+err+'</div>';
+      }
+    });
+  </script>
+</body>
+</html>

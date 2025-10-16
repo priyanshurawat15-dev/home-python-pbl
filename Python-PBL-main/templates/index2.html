@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Slot Finder</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f4f7f9;
+        }
+        .stat-card {
+            transition: all 0.3s ease;
+        }
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+    </style>
+</head>
+<body class="p-4 sm:p-8">
+    <div class="max-w-6xl mx-auto space-y-10">
+        <header class="pb-4 border-b border-gray-200">
+            <h1 class="text-4xl font-extrabold text-gray-900">Admin Dashboard</h1>
+            <p class="text-gray-500 mt-1">Timetable Management & System Overview</p>
+        </header>
+
+        <!-- Main Navigation Links Section -->
+        <section>
+            <h2 class="text-2xl font-semibold text-gray-700 mb-4 border-b pb-2">Application Features</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                
+                <!-- Link: Find Available Rooms -->
+                <a href="/room_search" class="group block p-6 bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-lg transition duration-300 transform hover:scale-[1.02]">
+                    <div class="flex flex-col items-start space-y-2">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"></path></svg>
+                        <span class="text-xl font-bold">Find Available Rooms</span>
+                        <p class="text-sm opacity-90">Book a free slot now.</p>
+                    </div>
+                </a>
+
+                <!-- Link: Teacher Schedule View -->
+                <a href="/teacher_schedule" class="group block p-6 bg-purple-600 hover:bg-purple-700 text-white rounded-xl shadow-lg transition duration-300 transform hover:scale-[1.02]">
+                    <div class="flex flex-col items-start space-y-2">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                        <span class="text-xl font-bold">Teacher Schedule View</span>
+                        <p class="text-sm opacity-90">View any teacher's weekly class load.</p>
+                    </div>
+                </a>
+
+                <!-- Link: Data Management (UPDATED) -->
+                <a href="{{ url_for('data_management_page') }}" class="group block p-6 bg-red-600 hover:bg-red-700 text-white rounded-xl shadow-lg transition duration-300 transform hover:scale-[1.02]">
+                    <div class="flex flex-col items-start space-y-2">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10a2 2 0 002 2h12a2 2 0 002-2V9a2 2 0 00-2-2h-3m-2-4l-4 4m0 0l4 4m-4-4h9"></path></svg>
+                        <span class="text-xl font-bold">Timetable Management</span>
+                        <p class="text-sm opacity-90">Upload new timetable CSV.</p>
+                    </div>
+                </a>
+            </div>
+        </section>
+
+        <!-- System Status Display -->
+        <section>
+            <h2 class="text-2xl font-semibold text-gray-700 mb-4 border-b pb-2">Timetable Statistics</h2>
+            <div id="status-display" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Stat Cards -->
+                <div class="stat-card p-6 bg-white rounded-xl shadow-lg border border-gray-100 flex flex-col justify-between h-32">
+                    <p class="text-sm font-medium text-gray-500">Total Entries</p>
+                    <p id="stat-entries" class="text-4xl font-bold text-blue-600">--</p>
+                </div>
+                <div class="stat-card p-6 bg-white rounded-xl shadow-lg border border-gray-100 flex flex-col justify-between h-32">
+                    <p class="text-sm font-medium text-gray-500">Unique Teachers</p>
+                    <p id="stat-teachers" class="text-4xl font-bold text-green-600">--</p>
+                </div>
+                <div class="stat-card p-6 bg-white rounded-xl shadow-lg border border-gray-100 flex flex-col justify-between h-32">
+                    <p class="text-sm font-medium text-gray-500">Total Classrooms</p>
+                    <p id="stat-rooms" class="text-4xl font-bold text-indigo-600">--</p>
+                </div>
+                <div class="stat-card p-6 bg-white rounded-xl shadow-lg border border-gray-100 flex flex-col justify-between h-32">
+                    <p class="text-sm font-medium text-gray-500">Unique Room Types</p>
+                    <p id="stat-room-types" class="text-4xl font-bold text-red-600">--</p>
+                </div>
+            </div>
+            <p id="error-message" class="text-red-500 mt-4 hidden">Could not load stats. Check server status.</p>
+        </section>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const fetchStats = async () => {
+                const errorMessage = document.getElementById('error-message');
+                try {
+                    // Fetch data from the new API endpoint
+                    const response = await fetch('/api/teachers_and_rooms');
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    const data = await response.json();
+                    
+                    // Update stats cards using fetched data
+                    document.getElementById('stat-entries').textContent = data.timetable_entries;
+                    document.getElementById('stat-teachers').textContent = data.teacher_count;
+                    document.getElementById('stat-rooms').textContent = data.room_count;
+                    document.getElementById('stat-room-types').textContent = data.room_types.length;
+                    
+                    errorMessage.classList.add('hidden');
+
+                } catch (error) {
+                    console.error("Fetch failed:", error);
+                    // Handle failure by showing error message and 'ERR'
+                    document.getElementById('stat-entries').textContent = 'ERR';
+                    document.getElementById('stat-teachers').textContent = 'ERR';
+                    document.getElementById('stat-rooms').textContent = 'ERR';
+                    document.getElementById('stat-room-types').textContent = 'ERR';
+                    errorMessage.classList.remove('hidden');
+                }
+            };
+
+            fetchStats();
+        });
+    </script>
+</body>
+</html>

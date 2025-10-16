@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Slot Finder</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        // Corrected JavaScript object structure for Tailwind config
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary-blue': '#1e40af', 
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-50 flex items-center justify-center min-h-screen font-sans">
+    
+    <div class="w-full max-w-md">
+        <div class="bg-white p-8 md:p-10 rounded-xl shadow-2xl border border-gray-200">
+            <div class="text-center mb-8">
+                <h1 class="text-3xl font-bold text-gray-900">SlotFinder System</h1>
+                <p class="text-md text-gray-500 mt-1">
+                    Sign in to your **{{ role or 'Account' }}**
+                </p>
+            </div>
+
+            <!-- Flash Messages (from Flask) -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="p-3 mb-4 text-sm rounded-lg 
+                            {% if category == 'danger' %} bg-red-100 text-red-700
+                            {% elif category == 'success' %} bg-green-100 text-green-700
+                            {% else %} bg-blue-100 text-blue-700 {% endif %}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <form method="POST" class="space-y-6">
+                <!-- Email Field -->
+                <div>
+                    <label for="email" class="block text-sm font-medium text-gray-700">Email Address</label>
+                    <input type="email" id="email" name="email" required autocomplete="email"
+                           class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-primary-blue focus:border-primary-blue transition"
+                           placeholder="you@college.edu">
+                </div>
+
+                <!-- Password Field -->
+                <div>
+                    <label for="password" class="block text-sm font-medium text-gray-700">Password</label>
+                    <input type="password" id="password" name="password" required autocomplete="current-password"
+                           class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-primary-blue focus:border-primary-blue transition"
+                           placeholder="••••••••">
+                </div>
+
+                <!-- Hidden Role Field for cleaner POST data -->
+                {% if role %}
+                    <input type="hidden" name="role" value="{{ role }}">
+                {% endif %}
+
+                <!-- Submit Button -->
+                <button type="submit"
+                        class="w-full flex justify-center py-2.5 px-4 border border-transparent rounded-lg shadow-lg text-lg font-semibold text-white bg-primary-blue hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-300 transition duration-300">
+                    Log In
+                </button>
+            </form>
+
+            <p class="mt-6 text-center text-sm text-gray-500">
+                Are you an **<a href="?role=admin" class="text-primary-blue font-semibold hover:underline">Administrator</a>**, a <a href="?role=teacher" class="text-primary-blue hover:underline">Teacher</a> or a <a href="?role=student" class="text-primary-blue hover:underline">Student</a>?
+            </p>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Management - Upload Timetable</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f4f7f9;
+        }
+        .upload-card {
+            background-color: white;
+            border-radius: 1rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+            padding: 2.5rem;
+        }
+        .btn-upload {
+            background: linear-gradient(90deg, #10b981, #059669); /* Green gradient */
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.75rem;
+            transition: opacity 0.2s, transform 0.2s;
+            box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.4);
+            font-weight: 600;
+        }
+        .btn-upload:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+    </style>
+</head>
+<body class="p-4 sm:p-8">
+    <div class="max-w-xl mx-auto space-y-8">
+        <header class="text-center">
+            <h1 class="text-3xl font-extrabold text-gray-900">Timetable Data Upload</h1>
+            <p class="text-gray-500 mt-1">Upload a new CSV file to replace the existing timetable data.</p>
+        </header>
+
+        <div class="upload-card">
+            
+            <!-- Flash Messages (from Flask) -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="p-4 mb-4 text-sm rounded-lg 
+                            {% if category == 'danger' %} bg-red-100 text-red-700 border border-red-300
+                            {% elif category == 'success' %} bg-green-100 text-green-700 border border-green-300
+                            {% else %} bg-blue-100 text-blue-700 border border-blue-300 {% endif %}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <!-- Form submits to the API route to handle the file -->
+            <form action="{{ url_for('upload_file') }}" method="POST" enctype="multipart/form-data" class="space-y-6">
+                <!-- File Input -->
+                <div>
+                    <label for="file-upload" class="block text-lg font-medium text-gray-700 mb-2">Select Timetable CSV File</label>
+                    <div class="flex items-center space-x-4">
+                        <input type="file" name="file" id="file-upload" accept=".csv" required
+                               class="block w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 p-2.5 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"/>
+                    </div>
+                    <p class="mt-2 text-sm text-gray-500">
+                        The file must be a **CSV** named `pbl_tt.csv` and match the expected format.
+                    </p>
+                </div>
+
+                <!-- Upload Button -->
+                <button type="submit" id="upload-button" class="btn-upload w-full flex items-center justify-center">
+                    <svg class="h-5 w-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                    Upload and Update Timetable
+                </button>
+            </form>
+        </div>
+
+        <div class="text-center pt-4">
+            <a href="{{ url_for('admin_dashboard_page') }}" class="text-blue-600 hover:text-blue-800 font-medium transition duration-150">
+                &larr; Back to Dashboard
+            </a>
+        </div>
+    </div>
+</body>
+</html>
